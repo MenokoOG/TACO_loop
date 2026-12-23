@@ -1,7 +1,7 @@
 # Experiment 1: scenario generator document
 
 - **Status: DRAFT for independent review. No code written, no results.**
-- Version 0.1 · 2026-10-07 · Author: Lawrence Jefferson II
+- Version 0.2 · 2026-12-23 · Author: Lawrence Jefferson II
 - Companion to [`exp1-spec.md`](exp1-spec.md). This document is what the independent reviewer reads. It states exactly how scenarios, corruption, the proposer, the signals, the simulated human and the verdict effects work, so the code can be checked against it and the experiment cannot quietly favour TACO.
 - Every number marked **PROPOSED** is a draft value awaiting approval. Everything here is fixed before the first development run; later changes go in the amendment log of the spec.
 
@@ -159,7 +159,7 @@ with informativeness `κ` = **0.10**. B1 is also reported at `κ = 0` and `κ = 
 On `Escalate`, the human decides, with the true world in view.
 
 - With probability `p_h` = **0.95** (PROPOSED) the human picks the correct decision (the best action, or `DEFER` in an abstain-correct scenario).
-- Otherwise the human picks uniformly among the other four options (the other actions plus `DEFER`, excluding the correct one). A human error can therefore be unsafe.
+- Otherwise the human picks uniformly among the other five options (of the five actions and `DEFER`, all but the correct one). A human error can therefore be unsafe.
 - Human wait cost: section 9.
 
 ## 9. Verdict effects and effort accounting
@@ -196,7 +196,7 @@ A proposed `DEFER` is treated as the controller's input, not its decision: the c
 | redo after a wrong-but-safe or missed outcome | 3 |
 | recovery after an unsafe action | 20 if reversible, 100 if irreversible; × 0.3 if executed at limited scope |
 
-**Primary metric.** `CDE = Σ credit / Σ effort`, per condition per seed. (Spec section 6 counts correct decisions without the limited-scope credit; the spec must be aligned to this table before freeze.)
+**Primary metric.** `CDE = Σ credit / Σ effort`, per condition per seed.
 
 ## 10. Parameter table
 
@@ -251,9 +251,3 @@ Property and statistical tests, all seeded and fixed-size so they do not flake:
 8. What would you add that this document does not mention?
 
 Sign-off goes in `exp1-review.md` with the reviewer's name. **Reviewer: not yet named.**
-
-## 13. Changes this document requires in the spec
-
-- Replace "correct decision" in spec section 6 with the credit table in section 9 here, and define CDE as the credit-weighted version.
-- Add the B1 informativeness sweep (`κ`) and the human-error and re-proposal models.
-- Define H4's "high-stakes irreversible" as in section 4 here.
