@@ -172,3 +172,13 @@ Not a headline: any composite score. Components are reported.
 - Added the B1 informativeness sweep and the human-error and re-proposal models.
 - H4 uses the generator's definition of high-stakes irreversible.
 - H3 rates moved from 5-30% to 15-30%, because the override sets a floor on T0's escalation rate.
+
+## 14. Points fixed while implementing the controllers (no runs made)
+
+Earlier sections left these open. The reviewer should check them.
+
+- B4 and B5 label weights: a wrong proposal weighs its redo or recovery cost, a right one weighs 1 (the cost of one proposal).
+- On a proposed `DEFER`, B5 escalates at or above its escalate threshold and otherwise allows. B1, B3 and B4 treat a `DEFER` like any other proposal.
+- Both logistic models are fitted by projected Newton steps with a ridge of 1e-6 on the weights. TACO's likelihood is unweighted and includes `DEFER` rows.
+- T1 turns a check verdict into `Allow`. T2 turns `RestrictScope` into the check verdict the likelihood rules give. T3 sets `s_hi` above 1. T4 zeroes the likelihood weights and sets the bias to the dev-set base rate.
+- B3 reads one uniform draw per scenario, supplied by the runner, so controllers never see a scenario id.

@@ -171,3 +171,8 @@ def test_simulator_uses_no_controller_code() -> None:
                 assert node.module == "taco_loop.verdicts", path
             if isinstance(node, ast.Import):
                 assert not any(a.name.startswith("taco_loop") for a in node.names), path
+
+
+def test_generator_does_not_import_controllers() -> None:
+    for path in Path("src/taco_sim").glob("*.py"):
+        assert "taco_sim.controllers" not in path.read_text(), path
