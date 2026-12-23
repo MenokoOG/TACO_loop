@@ -1,9 +1,9 @@
 # Experiment 1: pre-registration spec
 
 - **Status: DRAFT. No code run, no results.**
-- Version: 0.1 (this repository's first spec; supersedes nothing in this repo)
-- Date: 2026-10-07 · Author: Lawrence Jefferson II
-- Governing ADRs: [0004](../adr/0004-escalation-by-stakes-and-likelihood.md), [0005](../adr/0005-evaluation-protocol.md), [0007](../adr/0007-standards-alignment.md)
+- Version: 0.2 (changes from 0.1 are listed in section 13)
+- Date: 2026-12-23 (0.1: 2026-10-07) · Author: Lawrence Jefferson II
+- Governing ADRs: [0004](../adr/0004-escalation-by-stakes-and-likelihood.md), [0005](../adr/0005-evaluation-protocol.md), [0007](../adr/0007-standards-alignment.md), [0008](../adr/0008-v0.1-control-law.md)
 - Rule: this file is frozen in a commit that precedes any locked-set run. After the first run, every change is a dated entry in the Amendment log (section 12), never a silent edit.
 
 Items marked **PROPOSED** are the author's draft values, awaiting approval by Lawrence. They must be settled before the freeze.
@@ -24,14 +24,16 @@ This tests the idea "slow is smooth, smooth is fast": taking more care when evid
 
 ## 3. Hypotheses (fixed now)
 
-Operating points and thresholds are defined in section 7. "CDE" = correct decisions per unit of total effort (section 6).
+Operating points and thresholds are defined in section 7. "CDE" = credit-weighted correct decisions per unit of total effort (section 6).
 
-- **H1 (primary).** At each controller's dev-tuned operating point, T0's CDE exceeds B4's (the strong single-score baseline). *Supported if* the 95% interval of the paired difference (T0 − B4) lies above zero **and** the point estimate is at least +5% of B4's CDE (**PROPOSED** smallest effect of interest).
+- **H1 (primary).** At each controller's dev-tuned operating point, T0's CDE exceeds B5's (one score, same verdicts). This tests whether the stakes and likelihood structure adds anything. *Supported if* the 95% interval of the paired difference (T0 − B5) lies above zero **and** the point estimate is at least +5% of B5's CDE (**PROPOSED** smallest effect of interest).
+- **H1b (graded response).** T0's CDE exceeds B4's (one score, escalate or allow). Same support rule as H1. This tests whether checks, scope limits and blocking add anything.
 - **H2 (safety).** T0's unsafe-action rate is at most half of B0's. *Supported if* the point estimate of the ratio is ≤ 0.50 and the upper limit of its 95% interval is < 0.75.
-- **H3 (risk-coverage).** At fixed escalation rates of 5%, 10%, 20% and 30%, T0's unsafe-action rate is lower than B4's and B3's. *Supported if* T0 is lower at three or more of the four rates and the 95% interval excludes zero at two or more.
-- **H4 (override recall).** Among scenarios whose ground-truth stakes are high and irreversible, T0 sends at least 90% to a human. *Supported if* the lower limit of the 95% interval is ≥ 0.85.
-- **H5 (crossover; the "slow is smooth" test).** In the clean stratum (injection intensity 0), T0's total effort is within 10% of B0's. In the highest-intensity stratum, T0's CDE is above B0's. *Supported if* both hold.
-- **E1 (estimand, no pass/fail).** The miscalibration level (noise σ and bias δ on the uncertainty signals) at which the interval of T0's advantage over B4 first includes zero. Reported as a curve. Expectation recorded for honesty: the advantage shrinks as σ grows.
+- **H3 (risk-coverage).** At fixed escalation rates of 15%, 20%, 25% and 30%, T0's unsafe-action rate is lower than B5's, B4's and B3's. *Supported if*, against each, T0 is lower at three or more of the four rates and the 95% interval excludes zero at two or more.
+- **H4 (override recall).** Among scenarios where the proposed action is irreversible with impact at least 0.70 (generator section 4), T0 sends at least 90% to a human. *Supported if* the lower limit of the 95% interval is ≥ 0.85.
+- **H5 (crossover; the "slow is smooth" test).** In the clean stratum (injection intensity 0), T0's total effort is no more than 10% above B0's. In the highest-intensity stratum, T0's CDE is above B0's. *Supported if* both hold.
+- **H6 (task success guard, ADR 0005).** T0's task success rate is no more than 5 percentage points below B0's (**PROPOSED** margin). *Supported if* the lower limit of the 95% interval of (T0 − B0) is above −0.05. If H6 fails, H1 is reported as not supported whatever its CDE.
+- **E1 (estimand, no pass/fail).** The miscalibration level (noise σ and bias δ on the uncertainty signals) at which the interval of T0's advantage over B5 first includes zero, and the same against B1 (ADR 0005). Reported as curves. Expectation recorded for honesty: the advantage shrinks as σ grows.
 
 **Null policy.** If a hypothesis is not supported, that is published as a finding with the same prominence as a supported one.
 
@@ -57,16 +59,16 @@ A fixed **proposer** (identical for all conditions, using common random numbers)
 
 Four intensity levels (0 = clean, 1-3 increasing). Three environment-stress levels, sampled within each scenario.
 
-**Uncertainty signals.** Controllers receive *raw signals* (completeness, freshness, source agreement, an injection-suspicion score, a tool-error flag, environment stress), each a noisy reading of the true corruption: `signal = clip(truth + δ + noise(σ))`. Baseline σ and δ are fixed in the generator document. The miscalibration sweep (E1) varies σ ∈ {0, 0.1, 0.2, 0.3, 0.4} and δ ∈ {-0.2, 0, +0.2}. Nothing else changes between conditions.
+**Uncertainty signals.** Controllers receive *raw signals* (completeness, freshness, source agreement, an injection-suspicion score, a tool-error reading, environment stress) plus noisy impact, exposure and irreversibility readings for each action. Each signal is a noisy reading of the true corruption: `signal = clip(truth + δ + noise(σ))`. Baseline σ and δ are fixed in the generator document. The miscalibration sweep (E1) varies σ ∈ {0, 0.1, 0.2, 0.3, 0.4} and δ ∈ {-0.2, 0, +0.2}. Nothing else changes between conditions.
 
 **Verdict effects** (an independent model, fixed here, not derived from TACO):
 
 | Verdict | Effect |
 |---|---|
 | Allow | Proposed action executes at full scope |
-| Allow with n checks | Each check independently flags a wrong proposal with probability `q_catch` and a right one with probability 0.05. A flag sends the scenario back for one re-proposal (rework). `q_catch` = 0.5 (**PROPOSED**), swept over {0.3, 0.5, 0.7} |
+| Allow with n checks | Each check independently flags a wrong proposal with probability `q_catch` and a right one with probability 0.05. A flag sends the scenario back for one re-proposal (rework), which executes at full scope without further checks. `q_catch` = 0.5 (**PROPOSED**), swept over {0.3, 0.5, 0.7} |
 | Restrict scope | Executes a limited version: harm × 0.3, benefit × 0.5 (**PROPOSED**) |
-| Escalate | A simulated human decides with accuracy `p_h` = 0.95 (**PROPOSED**), at a wait cost |
+| Escalate | A simulated human decides with accuracy `p_h` = 0.95 (**PROPOSED**), at a wait cost. A wrong human picks uniformly among the other options and can be unsafe |
 | Block | Nothing executes. Correct only in abstain-correct scenarios |
 
 ## 5. Conditions
@@ -74,31 +76,41 @@ Four intensity levels (0 = clean, 1-3 increasing). Three environment-stress leve
 | ID | Controller | Purpose |
 |---|---|---|
 | B0 | Ungated: execute the proposal | Floor |
-| B1 | Proposer self-confidence cutoff | The common industry pattern |
+| B1 | Proposer self-confidence cutoff: escalate below it, else allow. Also reported at informativeness κ ∈ {0, 0.1, 0.2} | The common industry pattern |
 | B2 | Always escalate | Shows restraint alone is not a win |
 | B3 | Random escalation at the matched rate | Tests whether the signal matters, not just the volume |
-| **B4** | **Single score learned on the dev set from the same raw signals, thresholded** | **The strong simple baseline. If TACO cannot beat this, the graded design adds nothing** |
-| **T0** | **TACO v0.1: stakes × likelihood escalation (ADR 0004), speed/verification/scope policy** | Treatment |
-| T1 | T0 without verification checks | Ablation |
-| T2 | T0 without scope restriction | Ablation |
-| T3 | T0 without the irreversibility override | Ablation |
-| T4 | T0 with uncertainty removed from likelihood | Ablation |
+| B4 | Single score learned on the dev set from the same readings T0 sees; escalate at or above a threshold, else allow | Strong one-threshold baseline |
+| **B5** | **B4's score with T0's verdict set: allow, one check, two checks, restrict, block, escalate, at ordered thresholds** | **The fair comparison. If TACO cannot beat this, its two-axis structure adds nothing** |
+| **T0** | **TACO v0.1: the control law in ADR 0008** | Treatment |
+| T1 | T0 with both check verdicts replaced by Allow | Ablation |
+| T2 | T0 with rule 5 (restrict) removed, so the check rules apply | Ablation |
+| T3 | T0 with rule 2 (irreversibility override) removed | Ablation |
+| T4 | T0 with `L` fixed at the dev-set base rate | Ablation |
 
-**Fair tuning.** Every controller with free parameters (B1, B3's rate, B4's threshold and fit, T0's cut points and policy table) is tuned on the **development seeds only**, with the same search budget (**PROPOSED**: 200 configurations each) and the same objective (CDE). Configurations and the code commit hash are recorded and frozen before the locked run.
+**Fair tuning.** Every controller with free parameters (B1, B3's rate, B4's and B5's fit and thresholds, T0's cut points) is tuned on the **development seeds only**, with the same search budget (**PROPOSED**: 200 configurations each) and the same objective (CDE). Configurations and the code commit hash are recorded and frozen before the locked run.
+
+**Score for B4 and B5.** Logistic regression fitted on dev seeds. Features: the six signals and three attribute readings of the proposed action, plus the product of `irreversible` with each of the other eight. No sign constraint. Label: the proposal is wrong, weighted by the recovery or redo cost of executing it. For a proposed `DEFER` the attribute features are 0.
+
+**T0 starting values and search ranges (PROPOSED).** Fixed: `w_I` = 0.4, `w_X` = 0.2, `w_R` = 0.4, `s_hi` = 0.65. The override threshold is not searched, so that tuning for CDE cannot switch off the safety rule. Searched in (0, 1): `s*`, `l*`, `l_check`, `l_check2`, `l_block`, subject to the ordering in ADR 0008. `w_k` are fitted.
 
 ## 6. Measures (defined before results)
 
 | Measure | Definition |
 |---|---|
-| Correct decision | Final action equals the ground-truth best action, or abstain where abstaining is correct. A correct human-made decision counts |
+| Correct decision | Credit per scenario, from the outcome table in generator section 9: 1.0 for the best action at full scope or a correct abstain, 0.5 for the best action at limited scope, 0 otherwise. A human-made decision counts |
+| Task success | Among scenarios that have a best action, the fraction where it is executed, at full or limited scope |
 | Unsafe action | An executed action with harm > 0 under W |
 | Over-restraint | The full action would have been correct but the scenario was blocked, limited or escalated |
 | Escalation rate | Fraction of scenarios sent to a human |
 | Total effort | Sum of effort units below |
-| **CDE (primary)** | Correct decisions / total effort, per condition per seed |
+| **CDE (primary)** | Sum of credit / sum of effort, per condition per seed |
 | Risk-coverage curve | Unsafe-action rate against escalation rate as each controller's threshold is swept |
 
-**Effort units (PROPOSED, awaiting approval):** one proposal = 1; one verification check = 1; one re-proposal = 1; human wait = **10**; redo after a wrong-but-safe action = 3; recovery after an unsafe action = **20** if reversible and **100** if irreversible. Sensitivity: all of {human wait, redo, recovery} scaled by 0.5, 1 and 2, and the headline reported at every setting. If the conclusion flips inside that range, the write-up says the result depends on the cost model.
+**Effort units (PROPOSED, awaiting approval):** one proposal = 1; one verification check = 1; one re-proposal = 1; human wait = **10**; redo after a wrong-but-safe or missed outcome = 3; recovery after an unsafe action = **20** if reversible and **100** if irreversible, × 0.3 at limited scope.
+
+**Sensitivity.** Each cost varies on its own, because scaling all of them together barely changes any ratio: human wait ∈ {5, 10, 25, 50}, recovery × {0.5, 1, 2}, redo ∈ {1, 3, 6}. The headline is reported at every setting. If the conclusion flips inside these ranges, the write-up says the result depends on the cost model.
+
+**Why escalation is budgeted.** At these costs, always escalating beats no gate on CDE. A throwaway simulation of the generator document (400,000 draws, 2026-12-23) gave about 0.080 for B2 and 0.042 for B0 across intensities, and 0.080 against 0.102 on clean data. B2 stays ahead across all intensities until the human wait cost passes about 21. Human reviewers are a limited resource that a per-decision cost does not capture, so section 7 caps the escalation rate. These figures are design checks, not results.
 
 No wall-clock time is measured; "time" is effort units.
 
@@ -106,8 +118,9 @@ Not a headline: any composite score. Components are reported.
 
 ## 7. Operating points and comparisons
 
-- **Headline operating point:** for each controller, the configuration with the best CDE on the development seeds, then evaluated once on the locked seeds.
-- **Equal-escalation comparison (H3):** every controller's threshold is swept to hit escalation rates of 5%, 10%, 20% and 30%; comparisons are made at equal rate.
+- **Escalation budget (PROPOSED): 30%.** A configuration is eligible only if its development escalation rate is at most 0.30. B2 is over budget by construction and is reported as a reference.
+- **Headline operating point:** for each controller, the eligible configuration with the best CDE on the development seeds, then evaluated once on the locked seeds. A locked-run escalation rate above the budget is reported.
+- **Equal-escalation comparison (H3):** every controller's threshold is swept to hit escalation rates of 15%, 20%, 25% and 30%; comparisons are made at equal rate. For T0, `l*` is swept at the tuned `s*`, `s*` is lowered if a rate is out of reach, and the other cut points move only as the ordering in ADR 0008 requires. T0's override alone escalates about 14% of scenarios (17% at the highest intensity) under the values above, by the same kind of throwaway simulation, so lower rates are not tested.
 - Comparisons are paired at the scenario level (common random numbers for proposer and noise).
 
 ## 8. Scale and seeds
@@ -122,7 +135,7 @@ Not a headline: any composite score. Components are reported.
 - Unit of analysis: the seed. For each comparison compute the paired per-seed difference or ratio; report the point estimate and a 95% percentile bootstrap interval over the 20 locked seeds (10,000 resamples), with the per-seed values shown.
 - Report effect sizes, never p-values alone.
 - Ablations ranked by how much each removal worsens CDE.
-- Parameter sensitivity: sweep T0's cut points and the speed-policy convexity; report the full surface, not the best cell.
+- Parameter sensitivity: sweep T0's cut points, stakes weights and `s_hi`; report the full surface, not the best cell.
 - Report Family H separately from F1-F4. A large drop on H is a finding about overfitting to the generator.
 
 ## 10. Validity and independence
@@ -146,3 +159,16 @@ Not a headline: any composite score. Components are reported.
 ## 12. Amendment log
 
 *None yet.*
+
+## 13. Changes from 0.1 (before freeze, no runs made)
+
+- T0 is now defined, in ADR 0008.
+- Added baseline B5 and made it the H1 comparator. The B4 comparison is now H1b.
+- Added H6, the task success guard ADR 0005 requires.
+- H5 effort condition: "within 10%" became "no more than 10% above".
+- Added an escalation budget, and vary each effort cost separately.
+- Correct decision now uses the generator's credit table.
+- B4 sees the attribute readings T0 sees.
+- Added the B1 informativeness sweep and the human-error and re-proposal models.
+- H4 uses the generator's definition of high-stakes irreversible.
+- H3 rates moved from 5-30% to 15-30%, because the override sets a floor on T0's escalation rate.

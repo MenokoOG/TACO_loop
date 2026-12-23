@@ -10,3 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - ADR 0003-0007: research status and v0.1 scope, escalation by stakes and likelihood, evaluation protocol, standalone design with Cedar and LangGraph adapters, standards alignment.
 - Experiment 1 pre-registration spec (draft, with PROPOSED values awaiting approval).
 - Experiment 1 scenario generator document (draft for independent review).
+- ADR 0008 (proposed): the v0.1 control law.
+
+### Changed
+- Experiment 1 spec and generator document to 0.2: fair graded baseline (B5), task success guard, escalation budget, separate cost sensitivity, aligned definitions.
