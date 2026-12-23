@@ -26,7 +26,7 @@ A small, dependency-light Python library of a *decision function*. Given an obse
 
 ```
 src/taco_loop/   library (pre-alpha: the ADR 0008 decision function)
-src/taco_sim/    Experiment 1 simulator, baselines and ablations
+src/taco_sim/    Experiment 1 simulator, controllers, runner and tuning
 tests/           tests (property-based tests come first)
 docs/adr/        architecture decision records
 docs/references.md  prior art and sources
@@ -34,7 +34,21 @@ docs/references.md  prior art and sources
 
 ## Development
 
-Python 3.13 or newer. Details will land with the first real module; see `CONTRIBUTING.md`.
+Python 3.13 or newer. See `CONTRIBUTING.md`.
+
+```bash
+python -m pip install -e ".[dev]"
+ruff check . && mypy src tests && pytest
+```
+
+Development run of Experiment 1 (seeds 1-10 only; tuning takes roughly 25 minutes on one core):
+
+```bash
+python -m taco_sim.experiment tune --out frozen.json
+python -m taco_sim.experiment evaluate --config frozen.json --out dev-results.csv
+```
+
+The locked run needs the reviewer's sign-off file (`--review`) and source unchanged since tuning.
 
 ## Licence
 
