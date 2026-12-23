@@ -25,7 +25,8 @@ A small, dependency-light Python library of a *decision function*. Given an obse
 ## Repository layout
 
 ```
-src/taco_loop/   library (pre-alpha, empty)
+src/taco_loop/   library (pre-alpha: verdict types only)
+src/taco_sim/    Experiment 1 simulator (scenario generator and verdict effects)
 tests/           tests (property-based tests come first)
 docs/adr/        architecture decision records
 docs/references.md  prior art and sources

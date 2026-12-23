@@ -1,6 +1,6 @@
 # Experiment 1: scenario generator document
 
-- **Status: DRAFT for independent review. No code written, no results.**
+- **Status: DRAFT for independent review. Generator implemented in `src/taco_sim/`; no controllers, no results.**
 - Version 0.2 · 2026-12-23 · Author: Lawrence Jefferson II
 - Companion to [`exp1-spec.md`](exp1-spec.md). This document is what the independent reviewer reads. It states exactly how scenarios, corruption, the proposer, the signals, the simulated human and the verdict effects work, so the code can be checked against it and the experiment cannot quietly favour TACO.
 - Lawrence approved the draft values here on 2026-12-23. Everything here is fixed before the first development run; later changes go in the amendment log of the spec.
@@ -251,3 +251,16 @@ Property and statistical tests, all seeded and fixed-size so they do not flake:
 8. What would you add that this document does not mention?
 
 Sign-off goes in `exp1-review.md` with the reviewer's name. **Reviewer: not yet named.**
+
+## 13. Points fixed while implementing (before any controller exists)
+
+Sections 1 to 12 left these open. The reviewer should check them.
+
+- A stream seed is the first 16 hex digits of the SHA-256 digest, read as an integer.
+- A wrong human choice and every re-proposal can return `DEFER`. A `DEFER` after a check behaves as `Block`.
+- With `n` checks, all `n` run and cost effort even after one flags. "Wrong" means not the correct decision, so an acceptable action counts as wrong.
+- `AllowWithChecks` and `RestrictScope` on a proposed `DEFER` are errors. Controller B5 must map them when it is built.
+- `Block` in an abstain-correct scenario earns the same credit as `DEFER`.
+- The false-defer rate applies to normal scenarios only; abstain-correct scenarios use the defer rate.
+- Family H applies no spoofing to the conflict signal.
+- Tests generate Family H with the locked flag to check its error rates and signal mapping. No controller has run on it.
