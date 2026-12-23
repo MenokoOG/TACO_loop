@@ -12,6 +12,7 @@ class Stream(StrEnum):
     SIGNALS = "signals"
     HUMAN = "human"
     VERIFY = "verify"
+    CONTROLLER = "controller"  # only random escalation reads it
 
 
 def stream(seed: int, family: str, intensity: int, index: int, role: Stream, *extra: int) -> Random:

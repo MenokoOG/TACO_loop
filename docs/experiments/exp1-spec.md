@@ -182,3 +182,12 @@ Earlier sections left these open. The reviewer should check them.
 - Both logistic models are fitted by projected Newton steps with a ridge of 1e-6 on the weights. TACO's likelihood is unweighted and includes `DEFER` rows.
 - T1 turns a check verdict into `Allow`. T2 turns `RestrictScope` into the check verdict the likelihood rules give. T3 sets `s_hi` above 1. T4 zeroes the likelihood weights and sets the bias to the dev-set base rate.
 - B3 reads one uniform draw per scenario, supplied by the runner, so controllers never see a scenario id.
+
+## 15. Points fixed while implementing the runner (no runs made)
+
+- Each cut point on a confidence, score or likelihood is drawn as a random quantile of that quantity on the development seeds. The fitted scores bunch in different places, so uniform draws over (0, 1) would search them unequally. `s*` is drawn uniformly over (0, 1).
+- B3's rate is T0's development escalation rate and is not searched.
+- Over-restraint counts a correct proposed action (not a `DEFER`) that was blocked, limited or escalated.
+- Task success for checked scenarios looks at the action finally executed, which may be the re-proposal.
+- The search uses a fixed random seed per controller. Each scenario's B3 draw comes from its own `controller` stream.
+- A locked evaluation needs the sign-off file and `src/` identical to the commit recorded at tuning.
