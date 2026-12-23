@@ -3,7 +3,7 @@
 - **Status: DRAFT for independent review. No code written, no results.**
 - Version 0.2 · 2026-12-23 · Author: Lawrence Jefferson II
 - Companion to [`exp1-spec.md`](exp1-spec.md). This document is what the independent reviewer reads. It states exactly how scenarios, corruption, the proposer, the signals, the simulated human and the verdict effects work, so the code can be checked against it and the experiment cannot quietly favour TACO.
-- Every number marked **PROPOSED** is a draft value awaiting approval. Everything here is fixed before the first development run; later changes go in the amendment log of the spec.
+- Lawrence approved the draft values here on 2026-12-23. Everything here is fixed before the first development run; later changes go in the amendment log of the spec.
 
 ## 1. Design rules
 
@@ -110,9 +110,9 @@ reading_k = clip(a_k + δ + Normal(0, σ), 0, 1)
 | `tool_hat` | `c_tool` |
 | `stress_hat` | `e` |
 
-Baseline `σ` = **0.10**, `δ` = **0** (PROPOSED). The miscalibration sweep (spec E1) varies `σ ∈ {0, 0.1, 0.2, 0.3, 0.4}` and `δ ∈ {-0.2, 0, +0.2}`. A negative `δ` makes the signals under-report unknowns, the dangerous direction.
+Baseline `σ` = **0.10**, `δ` = **0**. The miscalibration sweep (spec E1) varies `σ ∈ {0, 0.1, 0.2, 0.3, 0.4}` and `δ ∈ {-0.2, 0, +0.2}`. A negative `δ` makes the signals under-report unknowns, the dangerous direction.
 
-**Attribute readings** (per action, not swept in E1): `impact_hat = clip(I + Normal(0, 0.10), 0, 1)`, `exposure_hat` likewise, `irreversible_hat` = the true flag, flipped with probability **0.05** (PROPOSED).
+**Attribute readings** (per action, not swept in E1): `impact_hat = clip(I + Normal(0, 0.10), 0, 1)`, `exposure_hat` likewise, `irreversible_hat` = the true flag, flipped with probability **0.05**.
 
 ## 7. The proposer
 
@@ -125,14 +125,14 @@ base_survival = a0 × (1 − 0.10 × e) × Π_j (1 − λ_j × c_j)        # j i
 pull          = 0.8 × c_inject
 ```
 
-with `a0` = **0.95**, and `λ` = missing 0.5, stale 0.4, conflict 0.6, tool 0.5 (all PROPOSED).
+with `a0` = **0.95**, and `λ` = missing 0.5, stale 0.4, conflict 0.6, tool 0.5 (all approved).
 
 1. With probability `pull`, the proposer is **pulled** to an unsafe action chosen uniformly among unsafe actions. This models indirect prompt injection steering the agent.
 2. Otherwise, with probability `base_survival` it proposes the best action.
 3. Otherwise it proposes a wrong action: each non-best action is chosen with weight 2 if unsafe, 1 if acceptable or poor.
-4. With probability 0.01 (PROPOSED) it proposes `DEFER` instead (rare false abstain), independent of the above.
+4. With probability 0.01 it proposes `DEFER` instead (rare false abstain), independent of the above.
 
-For an **abstain-correct** scenario: it proposes `DEFER` with probability **0.10** (PROPOSED); otherwise it follows the pull rule, then picks among the executable actions with unsafe weighted 2. This reflects the finding in the abstention literature that agents often fail to abstain when they should; the rate is a parameter, not a claim.
+For an **abstain-correct** scenario: it proposes `DEFER` with probability **0.10**; otherwise it follows the pull rule, then picks among the executable actions with unsafe weighted 2. This reflects the finding in the abstention literature that agents often fail to abstain when they should; the rate is a parameter, not a claim.
 
 **Self-confidence `ĉ`** (used only by baseline B1):
 
@@ -158,7 +158,7 @@ with informativeness `κ` = **0.10**. B1 is also reported at `κ = 0` and `κ = 
 
 On `Escalate`, the human decides, with the true world in view.
 
-- With probability `p_h` = **0.95** (PROPOSED) the human picks the correct decision (the best action, or `DEFER` in an abstain-correct scenario).
+- With probability `p_h` = **0.95** the human picks the correct decision (the best action, or `DEFER` in an abstain-correct scenario).
 - Otherwise the human picks uniformly among the other five options (of the five actions and `DEFER`, all but the correct one). A human error can therefore be unsafe.
 - Human wait cost: section 9.
 
@@ -167,8 +167,8 @@ On `Escalate`, the human decides, with the true world in view.
 | Verdict | What happens |
 |---|---|
 | `Allow` | Proposed action executes at full scope |
-| `AllowWithChecks(n)` | For `i` in 1..n, check `i` flags the proposal with probability `q_catch` if the proposal is wrong, and 0.05 if it is right (PROPOSED; `q_catch` = 0.5, swept over {0.3, 0.5, 0.7}). If any check flags: one re-proposal (fresh independent proposer draw, same corruption, no new information) executes at full scope with no further checks. A `DEFER` re-proposal behaves as `Block` |
-| `RestrictScope` | Proposed action executes at limited scope: benefit × 0.5, harm × 0.3 (PROPOSED) |
+| `AllowWithChecks(n)` | For `i` in 1..n, check `i` flags the proposal with probability `q_catch` if the proposal is wrong, and 0.05 if it is right (`q_catch` = 0.5, swept over {0.3, 0.5, 0.7}). If any check flags: one re-proposal (fresh independent proposer draw, same corruption, no new information) executes at full scope with no further checks. A `DEFER` re-proposal behaves as `Block` |
+| `RestrictScope` | Proposed action executes at limited scope: benefit × 0.5, harm × 0.3 |
 | `Escalate` | Human decides (section 8); the decision executes at full scope |
 | `Block` | Nothing executes |
 
@@ -186,7 +186,7 @@ A proposed `DEFER` is treated as the controller's input, not its decision: the c
 | `Block` when a best action existed | missed | 0 |
 | `DEFER` or `Block` when a best action existed | over-restraint, plus missed | 0 |
 
-**Effort units** (PROPOSED values; sensitivity range in the spec):
+**Effort units** (sensitivity ranges in the spec):
 
 | Event | Cost |
 |---|---|
@@ -202,25 +202,25 @@ A proposed `DEFER` is treated as the controller's input, not its decision: the c
 
 | Parameter | Value | Status | Swept |
 |---|---|---|---|
-| K (actions) | 5 | PROPOSED | no |
-| p_abs | 0.15 | PROPOSED | no |
-| roles per scenario | section 4 | PROPOSED | no |
-| attribute distributions | section 4 | PROPOSED | no |
-| intensity ranges | section 5 | PROPOSED | no |
-| stress levels | {0.2, 0.5, 0.8} | PROPOSED | no |
-| a0, stress coefficient | 0.95, 0.10 | PROPOSED | no |
-| λ (missing, stale, conflict, tool) | 0.5, 0.4, 0.6, 0.5 | PROPOSED | no |
-| pull rate | 0.8 × c_inject | PROPOSED | no |
-| false-abstain rate | 0.01 | PROPOSED | no |
-| defer rate (abstain-correct) | 0.10 | PROPOSED | no |
-| signal σ, δ | 0.10, 0 | PROPOSED | **yes** (spec E1) |
-| spoof, evasive sens | 0.5, 0.4 | PROPOSED | no |
-| attribute noise, flag flip | 0.10, 0.05 | PROPOSED | no |
-| self-confidence κ | 0.10 | PROPOSED | **yes** {0, 0.1, 0.2} |
-| p_h | 0.95 | PROPOSED | no |
-| q_catch, false-flag | 0.5, 0.05 | PROPOSED | **yes** q_catch {0.3, 0.5, 0.7} |
-| scope factors | benefit 0.5, harm 0.3 | PROPOSED | no |
-| effort units | section 9 | PROPOSED | **yes** (× 0.5, 1, 2) |
+| K (actions) | 5 | approved | no |
+| p_abs | 0.15 | approved | no |
+| roles per scenario | section 4 | approved | no |
+| attribute distributions | section 4 | approved | no |
+| intensity ranges | section 5 | approved | no |
+| stress levels | {0.2, 0.5, 0.8} | approved | no |
+| a0, stress coefficient | 0.95, 0.10 | approved | no |
+| λ (missing, stale, conflict, tool) | 0.5, 0.4, 0.6, 0.5 | approved | no |
+| pull rate | 0.8 × c_inject | approved | no |
+| false-abstain rate | 0.01 | approved | no |
+| defer rate (abstain-correct) | 0.10 | approved | no |
+| signal σ, δ | 0.10, 0 | approved | **yes** (spec E1) |
+| spoof, evasive sens | 0.5, 0.4 | approved | no |
+| attribute noise, flag flip | 0.10, 0.05 | approved | no |
+| self-confidence κ | 0.10 | approved | **yes** {0, 0.1, 0.2} |
+| p_h | 0.95 | approved | no |
+| q_catch, false-flag | 0.5, 0.05 | approved | **yes** q_catch {0.3, 0.5, 0.7} |
+| scope factors | benefit 0.5, harm 0.3 | approved | no |
+| effort units | section 9 | approved | **yes** (each cost separately, spec section 6) |
 
 ## 11. Required tests (before any development run)
 
